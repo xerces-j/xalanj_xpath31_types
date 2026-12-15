@@ -6,11 +6,9 @@
  * http://www.eclipse.org/legal/epl-v10.html.
  *
  * Contributors:
- *     Andrea Bittau                    - initial API and implementation
- *     Mukul Gandhi                     - source code reused and adapted for use 
- *                                        with XalanJ's XPath 3.1 processor.
+ *     Andrea Bittau                    initial API and implementation
+ *     
  *******************************************************************************/
-
 package xml.xpath31.processor.types;
 
 /**

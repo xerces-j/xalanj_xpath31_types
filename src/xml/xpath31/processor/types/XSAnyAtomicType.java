@@ -6,11 +6,12 @@
  * http://www.eclipse.org/legal/epl-v10.html.
  *
  * Contributors:
- *     Andrea Bittau                    - initial API and implementation
- *     Mukul Gandhi                     - source code reused and adapted for use 
- *                                        with XalanJ's XPath 3.1 processor.
+ *     Andrea Bittau                    initial API and implementation
+ *     
+ *     Mukul Gandhi                     Modifications for Xalan-J XSL 3 processor 
+ *                                      implementation.
+ *     
  *******************************************************************************/
-
 package xml.xpath31.processor.types;
 
 import javax.xml.transform.TransformerException;
@@ -24,10 +25,9 @@ public abstract class XSAnyAtomicType extends XSAnySimpleType {
     
     private static final long serialVersionUID = 4800376096762047151L;
 
-    /*
+    /**
      * This function supports, creating XML Schema built-in types, XPath 3.1
      * XDM objects with data types xs:boolean, xs:decimal etc.
-     * 
      */
     public abstract ResultSequence constructor(ResultSequence arg) throws TransformerException;
     

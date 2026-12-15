@@ -6,17 +6,21 @@
  * http://www.eclipse.org/legal/epl-v10.html.
  *
  * Contributors:
- *     Andrea Bittau                    - initial API and implementation
- *     Mukul Gandhi                     - source code reused and adapted for use 
- *                                        with XalanJ's XPath 3.1 processor.
+ *     Andrea Bittau                    initial API and implementation
+ *     
+ *     Mukul Gandhi                     Modifications for Xalan-J XSL 3 processor 
+ *                                      implementation.
+ *     
  *******************************************************************************/
-
 package xml.xpath31.processor.types;
+
+import javax.xml.transform.TransformerException;
 
 import org.apache.xpath.objects.ResultSequence;
 
 /**
- * An XML Schema data type representation, of the xs:float datatype.
+ * An XML Schema data type representation, for the 
+ * xs:float datatype.
  */
 public class XSFloat extends XSNumericType {
 
@@ -29,34 +33,39 @@ public class XSFloat extends XSNumericType {
 	private XPath3DecimalFormat xpath3DecimalFormat = new XPath3DecimalFormat(
 	                                                                   "0.#######E0");
 	
-	/*
+	/**
 	 * Class constructor.
 	 */
-	public XSFloat(float x) {
+	public XSFloat(float x) throws TransformerException {
 		_value = new Float(x);
 	}
 
-	/*
-     * Class constructor.
+	/**
+     * Default constructor.
      */
-	public XSFloat() {
+	public XSFloat() throws TransformerException {
 		this(0);
 	}
 
-	/*
+	/**
      * Class constructor.
      */
-	public XSFloat(String val) {
-		try {
-	       if (val.equals("-INF")) {
-			  _value = new Float(Float.NEGATIVE_INFINITY);
-		   } else if (val.equals("INF")) {
+	public XSFloat(String strVal) throws javax.xml.transform.TransformerException {
+		try {	        
+		   if ((XPath3DecimalFormat.POSITIVE_INF_STR1).equals(strVal) || (XPath3DecimalFormat.POSITIVE_INF_STR2).equals(strVal)) {
+	    	  // Literal string +INF is rejected with XSD 1.0			   
 			  _value = new Float(Float.POSITIVE_INFINITY);
-		   } else {
-		      _value = new Float(val);
+		   } 
+		   else if ((XPath3DecimalFormat.NEGATIVE_INF_STR).equals(strVal)) {
+			  _value = new Float(Float.NEGATIVE_INFINITY);
 		   }
-		} catch (NumberFormatException ex) {
-			// to do
+	       else {
+		      _value = new Float(strVal);
+		   }
+		} 
+		catch (NumberFormatException ex) {
+			throw new javax.xml.transform.TransformerException("FORG0006 : The string value '" + 
+																							strVal + "' cannot be cast to schema type float.");
 		}
 	}
 	
@@ -86,7 +95,7 @@ public class XSFloat extends XSNumericType {
 	}
 	
 	@Override
-    public ResultSequence constructor(ResultSequence arg) {
+    public ResultSequence constructor(ResultSequence arg) throws TransformerException {
         ResultSequence resultSeq = new ResultSequence();
         
         if (arg.size() == 0) {
@@ -98,26 +107,32 @@ public class XSFloat extends XSNumericType {
         try {
             Float floatVal = null;
             
-            if ((xsAnyType.stringValue()).equals("INF")) {
+            String strVal = xsAnyType.stringValue();
+            
+            if ((XPath3DecimalFormat.POSITIVE_INF_STR1).equals(strVal) || (XPath3DecimalFormat.POSITIVE_INF_STR2).equals(strVal)) {
+            	// Literal string +INF is rejected with XSD 1.0            	
                 floatVal = new Float(Float.POSITIVE_INFINITY);
             } 
-            else if ((xsAnyType.stringValue()).equals("-INF")) {
+            else if ((XPath3DecimalFormat.NEGATIVE_INF_STR).equals(strVal)) {
                 floatVal = new Float(Float.NEGATIVE_INFINITY);
             } 
             else if (xsAnyType instanceof XSBoolean) {
-                if ((xsAnyType.stringValue()).equals("true")) {
+                if (strVal.equals("true")) {
                     floatVal = new Float("1.0E0");
                 } else {
                     floatVal = new Float("0.0E0");
                 }
-            } 
+            }
+            else if (xsAnyType instanceof XSFloat) {
+            	floatVal = ((XSFloat)xsAnyType).floatValue();
+            }
             else {
                 floatVal = new Float(xsAnyType.stringValue());
             }
             
             resultSeq.add(new XSFloat(floatVal.floatValue()));
-        } catch (NumberFormatException e) {
-            // to do
+            
+        } catch (NumberFormatException ex) {
             return null;
         }
         
@@ -136,10 +151,10 @@ public class XSFloat extends XSNumericType {
 	}
 
 	/**
-	 * Check whether this float object, represents negative or positive 
-	 * infinity.
+	 * Check whether this XSFloat object, represents negative 
+     * or positive infinity.
 	 * 
-	 * @return    true is this float object represents infinity.
+	 * @return    true is this XSFloat object represents infinity.
 	 *            false otherwise.
 	 */
 	public boolean infinite() {

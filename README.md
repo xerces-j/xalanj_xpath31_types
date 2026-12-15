@@ -1,6 +1,8 @@
-# XalanJ XPath 3.1 XML Schema datatypes implementation
-This repository contains source code for XML Schema datatypes implementation, that is used for implementation within [XalanJ](https://xalan.apache.org/xalan-j/index.html)'s XPath 3.1 processor used by XalanJ's XSLT 3.0 interpretive processor.
+# Xalan-J XPath 3.1 XML Schema data types implementation
+This code repository contains, source code for XML Schema data type 
+implementation, that is used for implementation within [Xalan-J](https://xalan.apache.org/xalan-j/index.html) XSLT 3.0 and XPath 3.1
+processors.
 
 
 Sincerely,  
-Apache XalanJ Team
+Apache Xalan-J Team

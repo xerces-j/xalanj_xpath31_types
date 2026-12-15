@@ -6,12 +6,15 @@
  * http://www.eclipse.org/legal/epl-v10.html.
  *
  * Contributors:
- *     Andrea Bittau                    - initial API and implementation
- *     Mukul Gandhi                     - source code reused and adapted for use 
- *                                        with XalanJ's XPath 3.1 processor.
+ *     Andrea Bittau                    initial API and implementation
+ *     
+ *     Mukul Gandhi                     Modifications for Xalan-J XSL 3 processor 
+ *                                      implementation.
+ *     
  *******************************************************************************/
-
 package xml.xpath31.processor.types;
+
+import java.math.BigDecimal;
 
 import javax.xml.transform.TransformerException;
 
@@ -71,9 +74,17 @@ public class XSDuration extends XSCtrType {
 		}
 
 		if (_seconds >= 60) {
-			int isec = (int) _seconds;
-			double rem = _seconds - (isec);
+			int isec = (int)_seconds;
+			
+			// Subtracting double values, using java.math.BigDecimal 
+			// doesn't cause loss of precision with results.
+			
+			BigDecimal bdDouble = new BigDecimal(Double.toString(_seconds));
+	        BigDecimal bdInt = new BigDecimal(isec);
 
+	        BigDecimal result = bdDouble.subtract(bdInt);
+	        double rem = result.doubleValue(); 
+			
 			_minutes += isec / 60;
 			_seconds = isec % 60;
 			_seconds += rem;
@@ -127,7 +138,6 @@ public class XSDuration extends XSCtrType {
 		
 		String tret = "";
 
-		//if (negative() && !(days() == 0 && hours() == 0 && seconds() == 0))
 		if (negative())	
 			returnVal += "-";
 
@@ -160,7 +170,7 @@ public class XSDuration extends XSCtrType {
 			didSomething = true;
 		}
 		if (seconds != 0) {
-			String doubStr = (new Double(seconds).toString());
+			String doubStr = (Double.valueOf(seconds).toString());
 			if (doubStr.endsWith(".0")) {				
 				tret += doubStr.substring(0, doubStr.indexOf(".0")) + "S";
 			} 
@@ -451,10 +461,28 @@ public class XSDuration extends XSCtrType {
 	 * another XSDuration value. 
 	 */
 	public boolean equals(XSDuration xsDuration) {
-       double val1 = value();
-       double val2 = xsDuration.value();
-       
-       return val1 == val2;
+		
+	   boolean result = false;
+	   
+	   if (xsDuration != null) {	   
+		   if ((_year == xsDuration.year()) && (_month == xsDuration.month()) 
+				                            && (_days == xsDuration.days())
+				                            && (_hours == xsDuration.hours())
+				                            && (_minutes == xsDuration.minutes())
+				                            && (_seconds == xsDuration.seconds())) {
+			   if ((_year == 0) && (_month == 0) && (_days == 0) 
+					                        && (_hours == 0) 
+					                        && (_minutes == 0) 
+					                        && (_seconds == 0)) {
+				   result = true;
+			   }
+			   else if (_negative == xsDuration.negative()) {
+				   result = true; 
+			   }
+		   }
+	   }
+	   
+	   return result;
     }
 	
 	/**
@@ -481,6 +509,77 @@ public class XSDuration extends XSCtrType {
     
     public int getType() {
        return CLASS_XS_DURATION;
+    }
+    
+    /**
+     * Method definition, to get timezone value,
+     * formatted as string from this xs:duration 
+     * object instance.
+     * 
+     * @return      String value corresponding to the
+     *              timezone this xs:duration object
+     *              represents.
+     */
+    public String getTimezoneAsString() {
+    	
+    	String result = null;
+
+    	int hours = hours();
+    	int mins = minutes();
+
+    	if ((hours == 0) && (mins == 0)) {
+    		result = "Z";
+    	}
+    	else {
+    		java.lang.String hrStr = hours < 10 ? ("0" + hours) : (hours + "");
+    		java.lang.String minsStr = mins < 10 ? ("0" + mins) : (mins + "");
+    		result = hrStr + ":" + minsStr;
+
+    		if (negative()) {
+    			result = "-" + result;  
+    		}
+    		else {
+    			result = "+" + result;
+    		}
+    	}
+
+    	return result;
+    }
+    
+    public static String getXsDurationStringFromTzString(String str) {
+    	
+    	String result = null;
+
+		int hours = 0;
+		int mins = 0;
+		
+		if (str.equals("Z")) {
+			result = "PT0S";
+		}
+		else if (str.startsWith("+")) {
+			result = "PT";				
+			
+			String str1 = str.substring(1);
+			
+			String[] strArr = str1.split(":");
+			hours = Integer.valueOf(strArr[0]);
+			mins = Integer.valueOf(strArr[1]);
+			
+			result = (result + hours + "H" + mins + "M"); 
+		}
+		else if (str.startsWith("-")) {
+			result = "-PT";
+			
+            String str1 = str.substring(1);
+			
+			String[] strArr = str1.split(":");
+			hours = Integer.valueOf(strArr[0]);
+			mins = Integer.valueOf(strArr[1]);
+			
+			result = (result + hours + "H" + mins + "M");
+		}
+		
+		return result; 
     }
     
     /**

@@ -6,11 +6,12 @@
  * http://www.eclipse.org/legal/epl-v10.html.
  *
  * Contributors:
- *     Andrea Bittau                    - initial API and implementation
- *     Mukul Gandhi                     - source code reused and adapted for use 
- *                                        with XalanJ's XPath 3.1 processor.
+ *     Andrea Bittau                    initial API and implementation
+ *     
+ *     Mukul Gandhi                     Modifications for Xalan-J XSL 3 processor 
+ *                                      implementation.
+ *     
  *******************************************************************************/
-
 package xml.xpath31.processor.types;
 
 import org.apache.xpath.objects.ResultSequence;
@@ -76,7 +77,12 @@ public class XSBoolean extends XSCtrType {
 
     @Override
     public String stringValue() {
-        return "" + _value;
+    	
+    	String result = null;
+    	
+    	result = _value ? "true" : "false";
+    	
+    	return result;
     }
     
     /**

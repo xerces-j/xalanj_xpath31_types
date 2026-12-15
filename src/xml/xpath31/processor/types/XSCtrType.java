@@ -6,11 +6,12 @@
  * http://www.eclipse.org/legal/epl-v10.html.
  *
  * Contributors:
- *     Andrea Bittau                    - initial API and implementation
- *     Mukul Gandhi                     - source code reused and adapted for use 
- *                                        with XalanJ's XPath 3.1 processor.
+ *     Andrea Bittau                    initial API and implementation
+ *     
+ *     Mukul Gandhi                     Modifications for Xalan-J XSL 3 processor 
+ *                                      implementation.
+ *     
  *******************************************************************************/
-
 package xml.xpath31.processor.types;
 
 import javax.xml.transform.TransformerException;
@@ -21,7 +22,7 @@ import org.apache.xpath.objects.ResultSequence;
  * A representation of the XSCtrType datatype.
  *
  * <p>All the XML Schema built-in types that have constructor functions
- * as defined by XPath 3.1 F&amp;O spec, XalanJ data type classes for those
+ * as defined by XPath 3.1 F&amp;O spec, Xalan-J data type classes for those
  * XML Schema built-in types have this class as a parent or an ancestor 
  * class.</p>
  */

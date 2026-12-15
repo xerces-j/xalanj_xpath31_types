@@ -4,12 +4,12 @@
          xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
     <modelVersion>4.0.0</modelVersion>
 
-    <groupId>org.apache.xerces</groupId>
+    <groupId>xml.xpath31.processor.types</groupId>
     <artifactId>xalan-java_xpath31_types</artifactId>
     <version>0.1</version>
 
-    <name>XalanJ Xpath 3.1 types</name>
-    <description>XalanJ XPath 3.1 XML Schema datatypes implementation</description>
+    <name>Xalan-J XPath 3.1 data types</name>
+    <description>Apache Xalan-J XPath 3.1 data types library</description>
     <inceptionYear></inceptionYear>
 
     <properties>
@@ -22,11 +22,6 @@
     </properties>
 
     <dependencies>
-        <dependency>
-            <groupId>org.apache.xsl</groupId>
-            <artifactId>xalan-java</artifactId>
-            <version>3.0.1-SNAPSHOT</version>
-        </dependency>
         <dependency>
             <groupId>org.junit.jupiter</groupId>
             <artifactId>junit-jupiter-engine</artifactId>

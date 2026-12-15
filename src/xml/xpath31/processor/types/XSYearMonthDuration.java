@@ -3,14 +3,15 @@
  * All rights reserved. This program and the accompanying materials
  * are made available under the terms of the Eclipse Public License v1.0
  * which accompanies this distribution, and is available at
- * http://www.eclipse.org/legal/epl-v10.html
+ * http://www.eclipse.org/legal/epl-v10.html.
  *
  * Contributors:
- *     Andrea Bittau                    - initial API and implementation
- *     Mukul Gandhi                     - source code reused and adapted for use 
- *                                        with XalanJ's XPath 3.1 processor.
+ *     Andrea Bittau                    initial API and implementation
+ *     
+ *     Mukul Gandhi                     Modifications for Xalan-J XSL 3 processor 
+ *                                      implementation.
+ *     
  *******************************************************************************/
-
 package xml.xpath31.processor.types;
 
 import java.math.BigDecimal;
@@ -399,7 +400,7 @@ public class XSYearMonthDuration extends XSDuration {
      *  
      * @throws TransformerException 
      */
-    private XSDuration castToYearMonthDuration(XSAnyType xsAnyType) throws TransformerException {
+    public static XSDuration castToYearMonthDuration(XSAnyType xsAnyType) throws TransformerException {
         if (xsAnyType instanceof XSDuration) {
            XSDuration xsDuration = (XSDuration) xsAnyType;
            

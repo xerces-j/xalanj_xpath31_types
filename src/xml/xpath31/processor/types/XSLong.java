@@ -6,19 +6,23 @@
  * http://www.eclipse.org/legal/epl-v10.html.
  *
  * Contributors:
- *     Andrea Bittau                    - initial API and implementation
- *     Mukul Gandhi                     - source code reused and adapted for use 
- *                                        with XalanJ's XPath 3.1 processor.
+ *     Andrea Bittau                    initial API and implementation
+ *     
+ *     Mukul Gandhi                     Modifications for Xalan-J XSL 3 processor 
+ *                                      implementation.
+ *     
  *******************************************************************************/
-
 package xml.xpath31.processor.types;
 
 import java.math.BigInteger;
 
+import javax.xml.transform.TransformerException;
+
 import org.apache.xpath.objects.ResultSequence;
 
 /**
- * An XML Schema data type representation, of the xs:long datatype.
+ * An XML Schema data type representation, for the 
+ * xs:long datatype.
  */
 public class XSLong extends XSInteger {
 
@@ -33,26 +37,40 @@ public class XSLong extends XSInteger {
 	/*
 	 * Class constructor.
 	 */
-	public XSLong() {
+	public XSLong() throws TransformerException {
 	   this(BigInteger.valueOf(0));
 	}
 	
 	/*
      * Class constructor.
      */
-	public XSLong(BigInteger val) {
+	public XSLong(BigInteger val) throws TransformerException {
 		super(val);
+		
+		if (_value.compareTo(MIN_INCLUSIVE) == -1 || 
+				                                 _value.compareTo(MAX_INCLUSIVE) == 1) {
+			throw new TransformerException("An instance of XML Schema type 'long' cannot be created. The numeric argument "
+																							        + "'" + val.toString() + "' provided is out of range for "
+																							        + "XML Schema type 'long'.");  
+		}
 	}
 	
 	/*
      * Class constructor.
      */
-    public XSLong(String val) {
+    public XSLong(String val) throws TransformerException {
         super(val);
+        
+        if (_value.compareTo(MIN_INCLUSIVE) == -1 || 
+                                                 _value.compareTo(MAX_INCLUSIVE) == 1) {
+           throw new TransformerException("An instance of XML Schema type 'long' cannot be created. The numeric argument "
+        		   																				   + "'" + val + "' provided is out of range for "
+        		   																				   + "XML Schema type 'long'.");
+        }
     }
 	
 	@Override
-    public ResultSequence constructor(ResultSequence arg) throws RuntimeException {
+    public ResultSequence constructor(ResultSequence arg) throws TransformerException {
         ResultSequence resultSeq = new ResultSequence();
         
         if (arg.size() == 0) {
@@ -64,15 +82,17 @@ public class XSLong extends XSInteger {
         try {
             BigInteger bigInt = new BigInteger(xsAnyType.stringValue());     
 
-            if (bigInt.compareTo(MIN_INCLUSIVE) == -1 || 
-                                         bigInt.compareTo(MAX_INCLUSIVE) == 1) {
-                throw new RuntimeException("An instance of type xs:long cannot be created. The numeric argument "
-                                                                     + "'" + xsAnyType.stringValue() + "' provided is out of range for type xs:long.");  
+            if ((bigInt.compareTo(MIN_INCLUSIVE) == -1) || 
+                                                       (bigInt.compareTo(MAX_INCLUSIVE) == 1)) {
+                throw new TransformerException("An instance of XML Schema type 'long' cannot be created. The numeric argument "
+                                                                                                        + "'" + xsAnyType.stringValue() 
+                                                                                                        + "' provided is out of range for XML Schema type 'long'.");  
             }
             
             resultSeq.add(new XSLong(bigInt));
-        } catch (NumberFormatException ex) {
-            throw new RuntimeException(ex.getMessage());
+        } 
+        catch (NumberFormatException ex) {
+            throw new TransformerException(ex.getMessage());
         }
         
         return resultSeq;

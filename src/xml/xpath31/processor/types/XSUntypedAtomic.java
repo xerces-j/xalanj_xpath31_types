@@ -3,14 +3,15 @@
  * All rights reserved. This program and the accompanying materials
  * are made available under the terms of the Eclipse Public License v1.0
  * which accompanies this distribution, and is available at
- * http://www.eclipse.org/legal/epl-v10.html
+ * http://www.eclipse.org/legal/epl-v10.html.
  *
  * Contributors:
- *     Andrea Bittau                    - initial API and implementation
- *     Mukul Gandhi                     - source code reused and adapted for use 
- *                                        with XalanJ's XPath 3.1 processor.
+ *     Andrea Bittau                    initial API and implementation
+ *     
+ *     Mukul Gandhi                     Modifications for Xalan-J XSL 3 processor 
+ *                                      implementation.
+ *     
  *******************************************************************************/
-
 package xml.xpath31.processor.types;
 
 import javax.xml.transform.TransformerException;
@@ -18,6 +19,7 @@ import javax.xml.transform.TransformerException;
 import org.apache.xalan.xslt.util.XslTransformEvaluationHelper;
 import org.apache.xpath.XPathCollationSupport;
 import org.apache.xpath.objects.ResultSequence;
+import org.apache.xpath.objects.XNumber;
 import org.apache.xpath.objects.XObject;
 
 /**
@@ -26,6 +28,10 @@ import org.apache.xpath.objects.XObject;
  * As per XPath 3.1 spec, xs:untypedAtomic is an XML Schema data type 
  * that is used to denote untyped atomic data, such as text that has not 
  * been assigned a more specific type.
+ * 
+ * @author Mukul Gandhi <mukulg@apache.org>
+ * 
+ * @xsl.usage advanced
  */
 public class XSUntypedAtomic extends XSCtrType {
 
@@ -35,10 +41,18 @@ public class XSUntypedAtomic extends XSCtrType {
     
     private String _value;
     
+    /**
+     * Default constructor.
+     */
     public XSUntypedAtomic() {
         this(null);
     }
     
+    /**
+     * Class constructor.
+     * 
+     * @param str			   argument string value
+     */
     public XSUntypedAtomic(String str) {
         _value = str;
     }
@@ -76,20 +90,31 @@ public class XSUntypedAtomic extends XSCtrType {
     /*
      * Check equality between this XSUntypedAtomic value and an XObject value.  
      */
-    public boolean equals(XObject xObject) {
-        boolean isEquals = false;
+    public boolean equals(XObject xObj2) {
         
-        if (xObject instanceof XSUntypedAtomic) {
-           isEquals = _value.equals(((XSUntypedAtomic)xObject).stringValue()); 
+    	boolean result = false;
+        
+        if (xObj2 instanceof XSUntypedAtomic) {
+           result = _value.equals(((XSUntypedAtomic)xObj2).stringValue()); 
         }
-        else if (xObject instanceof XSUntyped) {
-           isEquals = _value.equals(((XSUntyped)xObject).stringValue());  
+        else if (xObj2 instanceof XSUntyped) {
+           result = _value.equals(((XSUntyped)xObj2).stringValue());  
+        }
+        else if (xObj2 instanceof XSNumericType) {
+           XSNumericType xsNumericType = (XSNumericType)xObj2;
+           String str2 = xsNumericType.stringValue();           
+           XNumber xNumber2 = new XNumber(Double.valueOf(str2));          
+           
+           result = ((XNumber)xNumber2).equals(this);
+        }
+        else if (xObj2 instanceof XNumber) {
+           result = ((XNumber)xObj2).equals(this); 
         }
         else {
-           isEquals = _value.equals(XslTransformEvaluationHelper.getStrVal(xObject)); 
+           result = _value.equals(XslTransformEvaluationHelper.getStrVal(xObj2)); 
         }
         
-        return isEquals;
+        return result;
     }
     
     /*
