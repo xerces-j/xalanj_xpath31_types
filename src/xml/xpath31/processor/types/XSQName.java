@@ -125,9 +125,8 @@ public class XSQName extends XSCtrType {
 	   // We need to form somewhat like below, xs:QName object's
 	   // sufficiently unique string value and get the corresponding 
 	   // hashCode value thereafter.
-	   String uniqueStrValue = "{" + prefix + ":" + 
-                                     namespaceUri + "}" + 
-                                     localPart;
+	   
+	   String uniqueStrValue = "{" + namespaceUri + "}" + localPart;
 	   
 	   return uniqueStrValue.hashCode();
 	}
