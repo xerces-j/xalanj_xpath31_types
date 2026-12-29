@@ -49,6 +49,7 @@ public class XSQName extends XSCtrType {
 	public XSQName(String prefix, String localPart, String namespaceUri) {
 	   this.prefix = prefix;
 	   this.localPart = localPart;
+	   
 	   if (namespaceUri != null) {
 	      this.namespaceUri = namespaceUri;
 	      _expanded = true;
@@ -90,7 +91,7 @@ public class XSQName extends XSCtrType {
         }
         else {
         	throw new TransformerException("FORG0006 : A xs:QName value can be constructed "
-        			                            + "either using xs:string or an xs:QName value");
+        			                                                                       + "either using xs:string or an xs:QName value");
         }
            
         return resultSeq;
@@ -121,12 +122,8 @@ public class XSQName extends XSCtrType {
 	}
 	
 	@Override
-    public int hashCode() {
-	   // We need to form somewhat like below, xs:QName object's
-	   // sufficiently unique string value and get the corresponding 
-	   // hashCode value thereafter.
-	   
-	   String uniqueStrValue = "{" + namespaceUri + "}" + localPart;
+    public int hashCode() {	   			   
+	   String uniqueStrValue = ("Q{" + namespaceUri + "}" + localPart);
 	   
 	   return uniqueStrValue.hashCode();
 	}
@@ -177,9 +174,11 @@ public class XSQName extends XSCtrType {
 		boolean result = false;
 		
 		int size1 = rSeq.size();
+		
 		for (int idx = 0; idx < size1; idx++) {
 		   XObject xObj = rSeq.item(idx);
 		   boolean bool1 = false;
+		   
 		   if (xObj instanceof XSQName) {
 			  bool1 = (this).equals((XSQName)xObj); 
 		   }
@@ -232,6 +231,7 @@ public class XSQName extends XSCtrType {
 	   int colonCharOccurenceCount = 0;
 		
 	   char[] strChrArr = str.toCharArray();		
+	   
 	   for (int chrIndx = 0; chrIndx < strChrArr.length; chrIndx++) {
 		  if (strChrArr[chrIndx] == ':') {
 			  colonCharOccurenceCount += 1;  
